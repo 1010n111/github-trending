@@ -90,6 +90,9 @@ Step 6  git add/commit/push source/_posts -> 备份文章源码
 - 内容库：<https://github.com/1010n111/hexo-posts>（公开）
 - 布局：`YYYY-MM-DD/<slug>.md`，每篇是带 Hexo front-matter 的完整文章
 - dsh 侧 skill：`hexo-post-publisher`（成文 → 展示给用户审核 → **同意后**才提交推送）
+- skill 源码版本化在 [`dsh-skill/hexo-post-publisher/`](dsh-skill/hexo-post-publisher/)，改完用
+  `cp dsh-skill/hexo-post-publisher/* ~/.dsh/skills/hexo-post-publisher/` 同步到本机生效
+  （`~/.dsh/skills` 不是 git 仓库，仓库里这份才是可追溯的版本）
 - Step 4b 把内容库镜像进 `blog/source/_posts/user-content/`；克隆或同步失败只打 `::warning::`，不影响热榜发布
 - 用户文章导致 Hexo 构建失败时，Step 5 会移出 `user-content` 重试，热榜文章照常部署
 - 手动补发：
