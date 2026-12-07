@@ -90,6 +90,7 @@ Step 6  git add/commit/push source/_posts -> 备份文章源码
 - 内容库：<https://github.com/1010n111/hexo-posts>（公开）
 - 布局：`YYYY-MM-DD/<slug>.md`，每篇是带 Hexo front-matter 的完整文章
 - dsh 侧 skill：`hexo-post-publisher`（成文 → 展示给用户审核 → **同意后**才提交推送）
+- 原文站点有反爬/Cloudflare 拦截时，skill 改用侧边栏 ego-browser 打开页面，由人工过验证后再抓正文
 - 成文后用本机 `humanizer-zh` skill 润色（只改文字，事实/数字/链接/结论不动），skill 会自行加载
 - skill 源码版本化在 [`dsh-skill/hexo-post-publisher/`](dsh-skill/hexo-post-publisher/)，改完用
   `cp dsh-skill/hexo-post-publisher/* ~/.dsh/skills/hexo-post-publisher/` 同步到本机生效

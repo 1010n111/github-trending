@@ -22,8 +22,14 @@ description: 当用户给出 URL 或一段文字并要求「发博客」时使�
    cd /home/ww/myCode/hexo-posts && git pull --rebase
    ```
 2. 取素材：
-   - URL：用 `web_fetch` 抓正文；失败（登录墙、纯 JS）就请用户粘贴文字。
    - 纯文字：直接使用。
+   - URL：先用 `web_fetch` 抓正文。
+   - `web_fetch` 被反爬重定向、返回 Cloudflare/人机校验页、内容明显是空壳或登录墙时，**改用侧边栏的 ego-browser 智能浏览器**，让用户亲手过验证：
+     1. `ego_space_open({name: "default"})`（常驻 profile，登录态可复用）；
+     2. `ego_navigate({url: "<原文链接>"})`；
+     3. 先告诉用户「已在侧边栏打开，请在 ego lite 窗口里过一下验证」，再 `ego_wait_for_human({reason: "captcha", selector: "<正文容器选择器>"})` 阻塞等待。返回 `resolved: false` 只是还没弄完，不要当失败，说明情况后再调一次；
+     4. 通过后用 `ego_js({expression: "document.body.innerText"})` 或 `ego_snapshot` 取正文，再按需 `ego_scroll` 翻页；
+     5. 不要自己点验证码、不要替用户输账号密码；窗口不关，登录态留给下次。
 3. 检索与核实（不可跳过）：在用户给的内容基础上，用 dsh 的搜索工具补充背景、版本、数据与对比，**每个事实都要有出处**。
    - `web_search`（多查询）/ `advanced_search`（要时间窗）/ `research`（要多源证据包）任选，视问题复杂度。
    - 官方文档、项目仓库、Release Notes、标准/规范优先；论坛、聚合站、SEO 农场、AI 摘要站不作唯一依据。
