@@ -225,17 +225,20 @@ jobs:
           set -euo pipefail
           npm ci --no-audit --no-fund
           npx hexo clean
-          # 用户文章可能有坏 front-matter，会让整站构建失败。
-          # 隔离重试：先把 user-content 挪走，保证热榜文章照常部署；
-          # trap 在步骤退出时还原，避免 Step 6 把「删除」提交进 blog 仓库。
-          if ! npx hexo generate; then
-            echo "::warning::用户文章导致 Hexo 构建失败，移出 user-content 后重试"
-            if [ -d source/_posts/user-content ]; then
-              mv source/_posts/user-content /tmp/user-content-failed
-              trap 'mv /tmp/user-content-failed source/_posts/user-content' EXIT
-            fi
-            npx hexo clean
-            npx hexo generate
+          # 用户文章可能有坏 front-matter。实测 Hexo 把它当作非致命错误：
+          # 打 ERROR、跳过该文章、继续构建并 exit 0（见 run 47758150968）。
+          # 所以这里不重试，只把「有文章被跳过」和「构建真失败」都转成告警，
+          # 保持绿色（用户要求），又不让坏文章悄无声息地消失。
+          set +e
+          npx hexo generate 2>&1 | tee /tmp/hexo-generate.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if grep -q "Process failed" /tmp/hexo-generate.log; then
+            echo "::warning::有文章处理失败已被跳过，检查 front-matter"
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::Hexo 构建失败（exit $status），本轮跳过部署"
+            exit 0
           fi
           # hexo deploy 要推到 pages 仓库。_config.yml 里写的是 HTTPS 地址，
           # 这里用 insteadOf 精确映射到 SSH 别名 github.com-pages，
