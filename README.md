@@ -78,8 +78,24 @@ Step 2  python generate_article.py        -> article.json
         （内建字段校验 + 数据来源交叉校验；LLM 全挂时降级为模板生成）
 Step 3  python render_and_send.py         -> 发送 HTML 邮件（可选跳过）
 Step 4  python publish_to_hexo.py         -> blog/source/_posts/<日期> Github热门仓库.md
+Step 4b python sync_content_posts.py      -> 拉取 hexo-posts 内容库，镜像到 blog/source/_posts/user-content/
 Step 5  npm ci && npx hexo generate/deploy -> 推送 public/ 到 pages 仓库
 Step 6  git add/commit/push source/_posts -> 备份文章源码
+```
+
+## 用户内容旁路（hexo-posts）
+
+除热榜文章外，还可以发布普通文章：dsh 成文后进内容库，本流水线按日期取回一起部署。
+
+- 内容库：<https://github.com/1010n111/hexo-posts>（公开）
+- 布局：`YYYY-MM-DD/<slug>.md`，每篇是带 Hexo front-matter 的完整文章
+- dsh 侧 skill：`hexo-post-publisher`（成文 → 展示给用户审核 → **同意后**才提交推送）
+- Step 4b 把内容库镜像进 `blog/source/_posts/user-content/`；克隆或同步失败只打 `::warning::`，不影响热榜发布
+- 用户文章导致 Hexo 构建失败时，Step 5 会移出 `user-content` 重试，热榜文章照常部署
+- 手动补发：
+
+```bash
+gh workflow run daily.yml --repo 1010n111/github-trending -f skip_email=true
 ```
 
 ## 搭建步骤

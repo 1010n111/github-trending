@@ -6,6 +6,9 @@ trending.json
 article.json
 *.log
 
+# workflow / 本地调试时克隆的内容库
+content/
+
 # Python
 __pycache__/
 *.py[cod]

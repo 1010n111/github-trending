@@ -197,6 +197,24 @@ jobs:
         run: python publish_to_hexo.py
 
       # ---------------------------------------------------------------
+      # Step 4b: 拉取用户内容库并镜像进 Hexo 源目录。
+      # 内容库是公开仓库，HTTPS 直拉，不需要新密钥。
+      # 失败只告警不中断：热榜文章才是每日任务的保底产出。
+      # ---------------------------------------------------------------
+      - name: 'Step 4b/6: Sync user posts from content repo'
+        env:
+          CONTENT_REPO: https://github.com/1010n111/hexo-posts.git
+        run: |
+          set -uo pipefail
+          if ! git clone --depth 1 "$CONTENT_REPO" content; then
+            echo "::warning::内容库克隆失败，跳过用户文章"
+            exit 0
+          fi
+          python sync_content_posts.py --content content \
+            --target blog/source/_posts/user-content \
+            || echo "::warning::用户文章同步失败"
+
+      # ---------------------------------------------------------------
       # Step 5: hexo generate + deploy
       # node_modules 不在 git 里，npm ci 全新安装，可执行位正常，
       # 因此这里可以直接用 npx hexo（本地那台机器因迁移丢过可执行位才需要绕行）。
@@ -207,7 +225,18 @@ jobs:
           set -euo pipefail
           npm ci --no-audit --no-fund
           npx hexo clean
-          npx hexo generate
+          # 用户文章可能有坏 front-matter，会让整站构建失败。
+          # 隔离重试：先把 user-content 挪走，保证热榜文章照常部署；
+          # trap 在步骤退出时还原，避免 Step 6 把「删除」提交进 blog 仓库。
+          if ! npx hexo generate; then
+            echo "::warning::用户文章导致 Hexo 构建失败，移出 user-content 后重试"
+            if [ -d source/_posts/user-content ]; then
+              mv source/_posts/user-content /tmp/user-content-failed
+              trap 'mv /tmp/user-content-failed source/_posts/user-content' EXIT
+            fi
+            npx hexo clean
+            npx hexo generate
+          fi
           # hexo deploy 要推到 pages 仓库。_config.yml 里写的是 HTTPS 地址，
           # 这里用 insteadOf 精确映射到 SSH 别名 github.com-pages，
           # 只提供 pages 那一把部署密钥（别名定义见 Setup SSH deploy keys 步），
