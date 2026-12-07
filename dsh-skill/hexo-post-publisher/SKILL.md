@@ -30,21 +30,23 @@ description: 当用户给出 URL 或一段文字并要求「发博客」时使�
    - 关键数字、版本号、日期、API 行为，至少两个独立来源或官方来源确认；冲突时写明分歧，不擅自择一。
    - 查不到就写"未找到可靠来源"，不猜、不编。
 4. 成文：中文技术博客语气；有标题、简短导语、正文。用户给的是素材和方向，不是文章全文——在此基础上扩展、补充背景与对比，但不得改变其结论。
-5. 生成元数据：
+5. 润色：加载 `humanizer-zh` skill（`/home/ww/.dsh/skills/humanizer-zh/SKILL.md`），按它的规则把全文过一遍——去掉空话、模板句、重复表达，让句子喘得过气。
+   只改文字表达：事实、数字、版本号、链接、结论一个字都不能动；润色后逐条核对引用是否还在原位。
+6. 生成元数据：
    ```bash
    python3.12 /home/ww/.dsh/skills/hexo-post-publisher/new_post.py --title "<标题>" [--slug <english-slug>]
    ```
    输出 JSON，取 `path`、`abbrlink`、`permalink`。中文标题建议同时给一个英文 `--slug`。
-6. 写入 `<path>`（日期目录已由脚本给出），front-matter 见下。
-7. **展示待审**：路径、front-matter、正文开头几行、本次引用的来源清单。等待用户明确同意。
-8. 同意后：
+7. 写入 `<path>`（日期目录已由脚本给出），front-matter 见下。
+8. **展示待审**：路径、front-matter、正文开头几行、本次引用的来源清单。等待用户明确同意。
+9. 同意后：
    ```bash
    cd /home/ww/myCode/hexo-posts
    git add "<path>"
    git commit -m "post: YYYY-MM-DD <标题>"
    git push
    ```
-9. 修订已发布文章：编辑同一文件，重复第 7-8 步，提交信息用 `post: update YYYY-MM-DD <标题>`。
+10. 修订已发布文章：编辑同一文件，重复第 8-9 步，提交信息用 `post: update YYYY-MM-DD <标题>`。
 
 ## 引用规范
 
