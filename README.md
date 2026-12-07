@@ -95,7 +95,8 @@ Step 6  git add/commit/push source/_posts -> 备份文章源码
   `cp dsh-skill/hexo-post-publisher/* ~/.dsh/skills/hexo-post-publisher/` 同步到本机生效
   （`~/.dsh/skills` 不是 git 仓库，仓库里这份才是可追溯的版本）
 - Step 4b 把内容库镜像进 `blog/source/_posts/user-content/`；克隆或同步失败只打 `::warning::`，不影响热榜发布
-- 用户文章导致 Hexo 构建失败时，Step 5 会移出 `user-content` 重试，热榜文章照常部署
+- 坏 front-matter 不会让整站构建失败：Hexo 会打 `ERROR Process failed`、跳过该篇继续构建，
+  Step 5 据此打 `::warning::有文章处理失败已被跳过`；真构建失败（exit≠0）则告警并跳过部署，流水线保持绿色
 - 手动补发：
 
 ```bash
